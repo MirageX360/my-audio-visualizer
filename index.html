@@ -1,5 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
+
+This program was made by Hamza Wali for Hack Club Advent | Date: December 26, 2026
+
 <head>
     <meta charset="UTF-8">
     <title>Hamza Wali's Audio Visualizer!</title>
@@ -30,7 +33,7 @@
     <canvas id="canvas" width="800" height="400"></canvas>
 
     <script>
-        const file = document.getElementById("file"); // file uploader
+        const file = document.getElementById("file"); // file uploader (only lets you upload music files, like MP3)
         const audio = document.getElementById("audio"); // you play audio through this
         const canvas = document.getElementById("canvas"); // the tag we draw our visualizer to
         const ctx = canvas.getContext("2d"); // allows us to draw to the canvas
@@ -69,7 +72,7 @@ function draw() {
     analyzer.getByteFrequencyData(data);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    const bars = 90; // skip the highest pitches, they barely move
+    const bars = 90; // skip the highest pitches
     const barWidth = canvas.width / 2 / bars;
 
     for (let i = 0; i < bars; i++) {
