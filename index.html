@@ -2,15 +2,88 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Audio Visualizer</title>
+    <title>Hamza Wali's Audio Visualizer!</title>
+        <style>
+        body { background: black; color: white; text-align: center; }
+        canvas { display: block; margin: 20px auto; }
+        h1 {
+    font-family: Arial, sans-serif;
+    width: fit-content;
+    margin: 20px auto;
+    background: linear-gradient(90deg, red, orange, yellow, green, blue, violet, red);
+    background-size: 200% auto;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    animation: slide 6s linear infinite;
+}
+
+@keyframes slide {
+    to { background-position: 200% center; }
+}
+    </style>
 </head>
 <body>
+    <h1>Hamza Wali's Audio Visualizer!</h1>
     <input type="file" id="file" accept="audio/*">
     <audio id="audio" controls></audio>
-    <canvas id="canvas" width="800" height="300"></canvas>
+    <canvas id="canvas" width="800" height="400"></canvas>
 
     <script>
-        // javascript goes here later!
+        const file = document.getElementById("file"); // file uploader
+        const audio = document.getElementById("audio"); // you play audio through this
+        const canvas = document.getElementById("canvas"); // the tag we draw our visualizer to
+        const ctx = canvas.getContext("2d"); // allows us to draw to the canvas
+
+        file.onchange = () => { // makes the function run whenever you upload a file
+    if (!file.files.length) return; // only run if a file was selected
+
+    audio.src = URL.createObjectURL(file.files[0]); // turn your audio into usable data for your script
+};
+
+let audioCtx; // lets us interact with the browser's audio
+let analyzer; // the audio analyzer!
+let data; // frequency data
+
+audio.onplay = () => { // upon playing the song
+    if (!audioCtx) { // make sure everything is only initialized once
+        audioCtx = new AudioContext(); // if the browser-audio connection doesn't exist, create it!
+
+        const source = audioCtx.createMediaElementSource(audio); // audio source
+        analyzer = audioCtx.createAnalyser();
+
+        source.connect(analyzer); // connect analyzer to the audio 
+        analyzer.connect(audioCtx.destination); // send to your speakers
+
+        analyzer.fftSize = 512; // scary fast fourier transform, the math that lets this happen
+
+        data = new Uint8Array(analyzer.frequencyBinCount); // array of frequencies!
+
+        draw();
+    }
+
+    audioCtx.resume();
+};
+
+function draw() {
+    analyzer.getByteFrequencyData(data);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const bars = 90; // skip the highest pitches, they barely move
+    const barWidth = canvas.width / 2 / bars;
+
+    for (let i = 0; i < bars; i++) {
+        const height = (data[i] / 255) * canvas.height;
+        const y = (canvas.height - height) / 2; // keeps the bar centered
+
+        ctx.fillStyle = `hsl(${i / bars * 360}, 80%, 60%)`; // rainbow colors
+        ctx.fillRect(canvas.width / 2 + i * barWidth, y, barWidth - 1, height); // right side
+        ctx.fillRect(canvas.width / 2 - (i + 1) * barWidth, y, barWidth - 1, height); // mirrored left side
+    }
+
+    requestAnimationFrame(draw); // keep drawing, frame after frame
+}
+
     </script>
 </body>
 </html>
